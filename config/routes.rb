@@ -23,6 +23,9 @@ Rails.application.routes.draw do
     get :analytics, to: "dashboard#analytics"
   end
 
+  resources :reports, only: [:index]
+  get "/reports/export", to: "reports#export"
+
   get "/dashboard", to: "dashboard#index"
   get "/profile", to: "users#profile"
   post "/users/:id/ban", to: "users#ban", as: :ban_user

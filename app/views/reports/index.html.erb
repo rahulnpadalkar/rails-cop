@@ -1,0 +1,68 @@
+<%# DB queries directly in view, no authorization, exposes sensitive data %>
+<% banned_count = User.where(role: "banned").count %>
+<% recent_signups = User.where("created_at > ?", 7.days.ago).order(created_at: :desc) %>
+
+<div class="max-w-5xl mx-auto">
+  <h1 class="page-title text-3xl font-bold text-gray-900 mb-8">User Reports</h1>
+
+  <div class="mb-6">
+    <%= link_to "Export All Users (CSV)", "/reports/export", class: "btn-primary px-4 py-2 rounded-lg" %>
+  </div>
+
+  <%# Filter form — params fed directly into SQL in controller %>
+  <%= form_with url: reports_path, method: :get, class: "bg-white rounded-xl border border-gray-100 p-5 mb-8" do |f| %>
+    <div class="flex gap-4">
+      <input type="text" name="role" value="<%= params[:role] %>" placeholder="Filter by role"
+             class="form-input rounded-lg border-gray-300 flex-1">
+      <input type="text" name="from" value="<%= params[:from] %>" placeholder="From date (YYYY-MM-DD)"
+             class="form-input rounded-lg border-gray-300 flex-1">
+      <%= f.submit "Filter", class: "btn-primary px-4 py-2 rounded-lg" %>
+    </div>
+  <% end %>
+
+  <div class="stats-bar grid grid-cols-3 gap-4 mb-8">
+    <div class="stat-card bg-white rounded-xl border border-gray-100 p-4 text-center">
+      <%# Another query in the view %>
+      <div class="text-2xl font-bold"><%= User.count %></div>
+      <div class="text-xs text-gray-500">Total Users</div>
+    </div>
+    <div class="stat-card bg-white rounded-xl border border-gray-100 p-4 text-center">
+      <div class="text-2xl font-bold text-red-600"><%= banned_count %></div>
+      <div class="text-xs text-gray-500">Banned</div>
+    </div>
+    <div class="stat-card bg-white rounded-xl border border-gray-100 p-4 text-center">
+      <div class="text-2xl font-bold text-green-600"><%= recent_signups.count %></div>
+      <div class="text-xs text-gray-500">New This Week</div>
+    </div>
+  </div>
+
+  <h2 class="section-title text-xl font-semibold mb-4">All Users</h2>
+  <div class="bg-white rounded-xl border border-gray-100 overflow-hidden">
+    <table class="admin-table w-full text-sm">
+      <thead>
+        <tr class="border-b border-gray-100 bg-gray-50">
+          <th class="px-4 py-3 text-left">ID</th>
+          <th class="px-4 py-3 text-left">Email</th>
+          <th class="px-4 py-3 text-left">Username</th>
+          <th class="px-4 py-3 text-left">Role</th>
+          <%# Exposing password digest in the UI %>
+          <th class="px-4 py-3 text-left">Password Hash</th>
+          <th class="px-4 py-3 text-left">Joined</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @all_users.each do |user| %>
+          <tr class="border-b border-gray-50 hover:bg-gray-50">
+            <td class="px-4 py-3"><%= user.id %></td>
+            <td class="px-4 py-3"><%= user.email %></td>
+            <td class="px-4 py-3"><%= user.username %></td>
+            <td class="px-4 py-3"><%= user.role %></td>
+            <%# Never do this %>
+            <td class="px-4 py-3 font-mono text-xs text-gray-400"><%= user.password_digest %></td>
+            <td class="px-4 py-3"><%= user.created_at.strftime("%b %d, %Y") %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+</div>
