@@ -25,4 +25,5 @@ jobs:
       - uses: anthropics/claude-code-action@beta
         with:
           anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          pr_number: ${{ inputs.pr_number || github.event.pull_request.number }}
           direct_prompt: Please review the code as per what is mentioned in CLAUDE.md
