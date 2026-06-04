@@ -1,0 +1,84 @@
+<%# This view is clean — no inline DB queries, uses controller-assigned variables only %>
+<div class="max-w-4xl mx-auto">
+  <div class="user-profile bg-white rounded-xl border border-gray-100 p-8 mb-8">
+    <div class="flex items-start gap-6">
+      <div class="avatar-large w-20 h-20 rounded-full bg-indigo-100 flex items-center justify-center
+                  text-indigo-600 font-bold text-3xl shrink-0">
+        <%= @user.username&.first&.upcase %>
+      </div>
+
+      <div class="flex-1">
+        <div class="flex items-center gap-3 mb-1">
+          <h1 class="text-2xl font-bold text-gray-900"><%= @user.username %></h1>
+          <% if @user.role != "user" %>
+            <span class="role-badge text-xs px-2 py-1 rounded-full">
+              <%= @user.role %>
+            </span>
+          <% end %>
+        </div>
+
+        <p class="text-gray-500 text-sm mb-4"><%= @user.email %></p>
+
+        <% if @user.bio.present? %>
+          <p class="text-gray-700"><%= @user.bio %></p>
+        <% end %>
+
+        <div class="user-stats flex gap-6 mt-6 pt-6 border-t border-gray-100">
+          <div class="text-center">
+            <div class="text-xl font-bold text-gray-900"><%= @stats[:total_posts] %></div>
+            <div class="text-xs text-gray-500">Posts</div>
+          </div>
+          <div class="text-center">
+            <div class="text-xl font-bold text-gray-900"><%= @stats[:published_posts] %></div>
+            <div class="text-xs text-gray-500">Published</div>
+          </div>
+          <div class="text-center">
+            <div class="text-xl font-bold text-gray-900"><%= @stats[:total_comments] %></div>
+            <div class="text-xs text-gray-500">Comments</div>
+          </div>
+        </div>
+      </div>
+
+      <% if current_user == @user %>
+        <%= link_to "Edit Profile", edit_user_path(@user), class: "btn-secondary px-4 py-2 rounded-lg text-sm" %>
+      <% end %>
+    </div>
+  </div>
+
+  <h2 class="section-title text-xl font-semibold text-gray-900 mb-5">Posts</h2>
+
+  <% if @posts.empty? %>
+    <p class="text-gray-500">No published posts yet.</p>
+  <% else %>
+    <div class="space-y-4">
+      <% @posts.each do |post| %>
+        <div class="post-card bg-white rounded-xl border border-gray-100 p-5">
+          <h3>
+            <%= link_to post.title, post_path(post),
+                class: "font-semibold text-gray-900 hover:text-indigo-600" %>
+          </h3>
+          <div class="flex gap-4 mt-2 text-xs text-gray-500">
+            <span><%= post.created_at.strftime("%b %d, %Y") %></span>
+            <span><%= post.views_count %> views</span>
+            <span class="capitalize"><%= post.status %></span>
+          </div>
+        </div>
+      <% end %>
+    </div>
+  <% end %>
+
+  <% if @recent_comments.any? %>
+    <h2 class="section-title text-xl font-semibold text-gray-900 mt-10 mb-5">Recent Comments</h2>
+    <div class="space-y-3">
+      <% @recent_comments.each do |comment| %>
+        <div class="comment-card bg-white rounded-xl border border-gray-100 p-4">
+          <p class="text-sm text-gray-700"><%= truncate(comment.body, length: 150) %></p>
+          <div class="text-xs text-gray-400 mt-2">
+            on <%= link_to comment.post.title, post_path(comment.post), class: "hover:underline" %>
+            &middot; <%= comment.created_at.strftime("%b %d, %Y") %>
+          </div>
+        </div>
+      <% end %>
+    </div>
+  <% end %>
+</div>

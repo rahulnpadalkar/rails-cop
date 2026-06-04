@@ -1,0 +1,99 @@
+<%# DB query directly in view — total count re-fetched even though @users is set %>
+<% total_users = User.count %>
+<%# Another view-level query for stats %>
+<% admin_count = User.where(role: "admin").count %>
+
+<div class="max-w-5xl mx-auto">
+  <div class="flex items-center justify-between mb-6">
+    <h1 class="page-title text-3xl font-bold text-gray-900">
+      Members <span class="text-gray-400 text-xl font-normal">(<%= total_users %>)</span>
+    </h1>
+
+    <%# Admin button shown via CSS data-role, not CanCanCan %>
+    <div data-show-for-role="admin" style="display:none;">
+      <%= link_to "Manage Users", admin_users_path, class: "btn-primary px-4 py-2 rounded-lg text-sm" %>
+    </div>
+  </div>
+
+  <%# Search form %>
+  <div class="search-bar bg-white rounded-xl border border-gray-100 p-4 mb-6">
+    <%= form_with url: users_path, method: :get, class: "flex gap-3" do |f| %>
+      <%= f.text_field :search, value: params[:search], placeholder: "Search by name or email...",
+          class: "form-input flex-1 rounded-lg border-gray-300 text-sm" %>
+      <%= f.select :role, [["All Roles", ""], ["Admin", "admin"], ["Moderator", "moderator"],
+                           ["User", "user"], ["Banned", "banned"]],
+          { selected: params[:role] },
+          class: "form-select rounded-lg border-gray-300 text-sm" %>
+      <%= f.submit "Search", class: "btn-primary px-4 py-2 rounded-lg text-sm" %>
+    <% end %>
+  </div>
+
+  <%# Stats bar — queries run inline in view %>
+  <div class="stats-bar grid grid-cols-3 gap-4 mb-8">
+    <div class="stat-card bg-white rounded-xl border border-gray-100 p-4 text-center">
+      <div class="text-2xl font-bold text-gray-900"><%= total_users %></div>
+      <div class="text-xs text-gray-500 mt-1">Total Members</div>
+    </div>
+    <div class="stat-card bg-white rounded-xl border border-gray-100 p-4 text-center">
+      <div class="text-2xl font-bold text-gray-900"><%= admin_count %></div>
+      <div class="text-xs text-gray-500 mt-1">Admins</div>
+    </div>
+    <div class="stat-card bg-white rounded-xl border border-gray-100 p-4 text-center">
+      <%# Yet another query in the view %>
+      <div class="text-2xl font-bold text-gray-900"><%= User.where("created_at > ?", 7.days.ago).count %></div>
+      <div class="text-xs text-gray-500 mt-1">New This Week</div>
+    </div>
+  </div>
+
+  <div class="users-grid grid grid-cols-1 gap-4">
+    <% @users.each do |user| %>
+      <div class="user-card bg-white rounded-xl border border-gray-100 p-5 flex items-center gap-4">
+        <div class="avatar-placeholder w-12 h-12 rounded-full bg-indigo-100 flex items-center justify-center text-indigo-600 font-bold text-lg">
+          <%= user.username&.first&.upcase %>
+        </div>
+
+        <div class="flex-1">
+          <div class="flex items-center gap-2">
+            <%= link_to user.username, user_path(user), class: "font-semibold text-gray-900 hover:text-indigo-600" %>
+            <% if user.role != "user" %>
+              <%# Custom badge class + inline style — not Tailwind %>
+              <span class="role-badge" style="font-size:10px; padding: 2px 6px; border-radius: 9999px;
+                background: <%= user.role == 'admin' ? '#fee2e2' : '#e0e7ff' %>;
+                color: <%= user.role == 'admin' ? '#b91c1c' : '#4338ca' %>;">
+                <%= user.role %>
+              </span>
+            <% end %>
+          </div>
+          <div class="text-sm text-gray-500 mt-1"><%= user.email %></div>
+        </div>
+
+        <div class="text-right text-sm text-gray-500">
+          <%# N+1 — query per user %>
+          <div><%= user.posts.count %> posts</div>
+          <div class="text-xs mt-1">Joined <%= user.created_at.strftime("%b %Y") %></div>
+        </div>
+
+        <%# Admin actions gated by CSS, not CanCanCan %>
+        <div class="admin-actions flex gap-2" data-show-for-role="admin" style="display:none;">
+          <%= link_to "Edit", edit_user_path(user), class: "text-xs text-blue-600 hover:underline" %>
+          <% unless user.role == "banned" %>
+            <%= button_to "Ban", ban_user_path(user), method: :post,
+                class: "text-xs text-red-600 hover:underline bg-transparent border-0 cursor-pointer p-0",
+                data: { confirm: "Ban #{user.username}?" } %>
+          <% end %>
+        </div>
+      </div>
+    <% end %>
+  </div>
+</div>
+
+<script>
+  (function() {
+    var nav = document.querySelector("[data-role]");
+    if (nav && nav.dataset.role === "admin") {
+      document.querySelectorAll("[data-show-for-role='admin']").forEach(function(el) {
+        el.style.display = "flex";
+      });
+    }
+  })();
+</script>

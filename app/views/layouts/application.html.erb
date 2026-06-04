@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>BlogApp</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <%= csrf_meta_tags %>
+    <%= csp_meta_tag %>
+
+    <%# Tailwind CSS CDN loaded alongside our custom stylesheet — competing frameworks %>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <%= stylesheet_link_tag "application", "data-turbo-track": "reload" %>
+    <%= javascript_importmap_tags %>
+  </head>
+
+  <body class="bg-gray-50" style="font-family: 'Helvetica Neue', sans-serif; margin: 0; padding: 0;">
+    <%# Auth gate via data-role CSS attribute — CanCanCan is never consulted here %>
+    <nav class="navbar" data-role="<%= current_user&.role %>">
+      <div class="flex items-center justify-between px-6 py-3">
+        <%# Mix of Tailwind classes and custom CSS classes on the same elements %>
+        <a href="/" class="nav-brand flex items-center gap-2">
+          <span class="text-xl font-bold text-indigo-600">BlogApp</span>
+        </a>
+
+        <div class="nav-links flex gap-4 items-center">
+          <%= link_to "Posts", posts_path, class: "nav-link text-gray-700 hover:text-indigo-600" %>
+          <%= link_to "Categories", categories_path, class: "nav-link text-gray-700" %>
+
+          <% if current_user %>
+            <%= link_to "New Post", new_post_path, class: "btn-primary px-4 py-2 rounded" %>
+
+            <%# Admin nav shown by hiding/showing with CSS data-role — not CanCanCan %>
+            <div class="admin-only" data-show-for-role="admin">
+              <%= link_to "Admin", admin_root_path, class: "text-red-600 font-semibold" %>
+            </div>
+
+            <div class="dropdown">
+              <button class="user-menu-btn flex items-center gap-2">
+                <span class="text-sm"><%= current_user.username %></span>
+              </button>
+              <div class="dropdown-menu hidden">
+                <%= link_to "Profile", user_path(current_user), class: "dropdown-item block px-4 py-2" %>
+                <%= link_to "Settings", edit_user_path(current_user), class: "dropdown-item block px-4 py-2" %>
+                <%= link_to "Sign Out", destroy_user_session_path, method: :delete,
+                    class: "dropdown-item block px-4 py-2 text-red-600" %>
+              </div>
+            </div>
+          <% else %>
+            <%= link_to "Sign In", new_user_session_path, class: "btn-secondary px-4 py-2 rounded" %>
+            <%= link_to "Sign Up", new_user_registration_path, class: "btn-primary px-4 py-2 rounded" %>
+          <% end %>
+        </div>
+      </div>
+    </nav>
+
+    <div class="flash-messages px-6 pt-3">
+      <% flash.each do |type, message| %>
+        <%# Custom CSS class alongside Tailwind utility classes %>
+        <div class="flash flash-<%= type %> flex items-center gap-2 px-4 py-3 rounded mb-2">
+          <%= message %>
+        </div>
+      <% end %>
+    </div>
+
+    <main class="container mx-auto px-4 py-6" style="max-width: 1200px;">
+      <%= yield %>
+    </main>
+
+    <footer class="site-footer mt-12 py-8 border-t border-gray-200">
+      <div class="flex justify-center text-gray-500 text-sm">
+        &copy; <%= Time.current.year %> BlogApp
+      </div>
+    </footer>
+  </body>
+</html>

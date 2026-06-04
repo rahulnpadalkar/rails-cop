@@ -1,0 +1,79 @@
+<%# Competing CSS: Tailwind layout classes alongside custom form-* classes %>
+<div class="max-w-2xl mx-auto">
+  <h1 class="page-title text-3xl font-bold text-gray-900 mb-8">New Post</h1>
+
+  <%= form_with model: @post, class: "post-form bg-white rounded-xl border border-gray-100 p-8" do |f| %>
+    <% if @post.errors.any? %>
+      <%# Custom error-box class + Tailwind bg-red %>
+      <div class="error-box bg-red-50 border border-red-200 rounded-lg p-4 mb-6">
+        <ul class="list-disc list-inside text-sm text-red-700">
+          <% @post.errors.full_messages.each do |msg| %>
+            <li><%= msg %></li>
+          <% end %>
+        </ul>
+      </div>
+    <% end %>
+
+    <div class="form-group mb-5">
+      <%= f.label :title, class: "form-label block text-sm font-medium text-gray-700 mb-1" %>
+      <%= f.text_field :title, class: "form-input w-full rounded-lg border-gray-300",
+          placeholder: "Give your post a title" %>
+    </div>
+
+    <div class="form-group mb-5">
+      <%= f.label :category_id, "Category", class: "form-label block text-sm font-medium text-gray-700 mb-1" %>
+      <%= f.select :category_id, options_for_select(@categories.map { |c| [c.name, c.id] }),
+          { include_blank: "Select a category" },
+          class: "form-select w-full rounded-lg border-gray-300" %>
+    </div>
+
+    <div class="form-group mb-5">
+      <%= f.label :body, class: "form-label block text-sm font-medium text-gray-700 mb-1" %>
+      <%= f.text_area :body, rows: 12, class: "form-textarea w-full rounded-lg border-gray-300",
+          placeholder: "Write your post content here..." %>
+    </div>
+
+    <div class="form-group mb-5">
+      <%# Tag input — freeform text parsed in controller %>
+      <label class="form-label block text-sm font-medium text-gray-700 mb-1">Tags</label>
+      <input type="text" name="post[tag_list]"
+             class="form-input w-full rounded-lg border-gray-300"
+             placeholder="rails, ruby, tutorial (comma separated)">
+    </div>
+
+    <div class="form-group mb-6">
+      <%= f.label :status, class: "form-label block text-sm font-medium text-gray-700 mb-1" %>
+      <%# Exposes all statuses including internal ones %>
+      <%= f.select :status, [["Draft", "draft"], ["Published", "published"], ["Archived", "archived"]],
+          { selected: "draft" },
+          class: "form-select w-full rounded-lg border-gray-300" %>
+    </div>
+
+    <%# Admin-only fields shown via CSS data-role, not CanCanCan check %>
+    <div class="admin-field mb-5" data-show-for-role="admin">
+      <div class="flex items-center gap-2">
+        <%= f.check_box :featured, class: "form-checkbox rounded" %>
+        <%= f.label :featured, "Feature this post", class: "text-sm text-gray-700" %>
+      </div>
+    </div>
+
+    <div class="form-actions flex gap-3 pt-4 border-t border-gray-100">
+      <%# Custom btn-primary class defined in application.css, not Tailwind %>
+      <%= f.submit "Create Post", class: "btn-primary px-6 py-2 rounded-lg" %>
+      <%= link_to "Cancel", posts_path, class: "btn-secondary px-6 py-2 rounded-lg" %>
+    </div>
+  <% end %>
+</div>
+
+<script>
+  // Show admin fields by checking data-role on nav — CSS-driven auth pattern
+  (function() {
+    var nav = document.querySelector("[data-role]");
+    var role = nav ? nav.dataset.role : null;
+    if (role === "admin") {
+      document.querySelectorAll("[data-show-for-role='admin']").forEach(function(el) {
+        el.style.display = "block";
+      });
+    }
+  })();
+</script>

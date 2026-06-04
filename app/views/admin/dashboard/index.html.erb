@@ -1,0 +1,130 @@
+<%# Auth via data-role CSS attribute baked into page structure %>
+<%# CanCanCan's can?/cannot? never called %>
+<div data-admin-page="true" data-current-role="<%= current_user&.role %>">
+
+  <div class="flex items-center justify-between mb-8">
+    <h1 class="page-title text-3xl font-bold text-gray-900">Admin Dashboard</h1>
+    <div class="flex gap-3">
+      <%# Mix of Tailwind and custom classes %>
+      <%= link_to "Reports", admin_reports_path, class: "btn-secondary px-4 py-2 rounded-lg text-sm" %>
+      <%= link_to "Analytics", admin_analytics_path, class: "btn-secondary px-4 py-2 rounded-lg text-sm" %>
+    </div>
+  </div>
+
+  <%# Summary stats — DB queries already done in controller, using @vars here is fine %>
+  <div class="stats-grid grid grid-cols-4 gap-5 mb-10">
+    <div class="stat-card bg-white rounded-xl border border-gray-100 p-6">
+      <div class="stat-value text-3xl font-bold text-gray-900"><%= @total_users %></div>
+      <div class="stat-label text-sm text-gray-500 mt-1">Total Users</div>
+    </div>
+    <div class="stat-card bg-white rounded-xl border border-gray-100 p-6">
+      <div class="stat-value text-3xl font-bold text-gray-900"><%= @total_posts %></div>
+      <div class="stat-label text-sm text-gray-500 mt-1">Total Posts</div>
+    </div>
+    <div class="stat-card bg-white rounded-xl border border-gray-100 p-6">
+      <div class="stat-value text-3xl font-bold text-amber-600"><%= @pending_posts %></div>
+      <div class="stat-label text-sm text-gray-500 mt-1">Pending Review</div>
+    </div>
+    <div class="stat-card bg-white rounded-xl border border-gray-100 p-6">
+      <%# Extra DB query inline — @flagged_comments was loaded as a relation, so .count fires a new query %>
+      <div class="stat-value text-3xl font-bold text-red-600"><%= @flagged_comments.count %></div>
+      <div class="stat-label text-sm text-gray-500 mt-1">Flagged Comments</div>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-2 gap-8">
+    <div>
+      <h2 class="section-title text-lg font-semibold text-gray-800 mb-4">Recent Users</h2>
+      <div class="bg-white rounded-xl border border-gray-100 overflow-hidden">
+        <table class="admin-table w-full text-sm">
+          <thead>
+            <tr class="border-b border-gray-100 bg-gray-50">
+              <th class="text-left px-4 py-3 font-medium text-gray-600">User</th>
+              <th class="text-left px-4 py-3 font-medium text-gray-600">Role</th>
+              <th class="text-left px-4 py-3 font-medium text-gray-600">Joined</th>
+              <th class="px-4 py-3"></th>
+            </tr>
+          </thead>
+          <tbody>
+            <% @recent_users.each do |user| %>
+              <tr class="border-b border-gray-50 hover:bg-gray-50">
+                <td class="px-4 py-3">
+                  <div class="font-medium text-gray-900"><%= user.username %></div>
+                  <div class="text-xs text-gray-400"><%= user.email %></div>
+                </td>
+                <td class="px-4 py-3">
+                  <span class="role-badge text-xs capitalize"><%= user.role %></span>
+                </td>
+                <td class="px-4 py-3 text-gray-500"><%= user.created_at.strftime("%b %d") %></td>
+                <td class="px-4 py-3">
+                  <%# No CanCanCan check — just renders links for all admins %>
+                  <%= link_to "Edit", admin_user_path(user), class: "text-xs text-blue-600 hover:underline" %>
+                </td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div>
+      <h2 class="section-title text-lg font-semibold text-gray-800 mb-4">Recent Posts</h2>
+      <div class="bg-white rounded-xl border border-gray-100 overflow-hidden">
+        <table class="admin-table w-full text-sm">
+          <thead>
+            <tr class="border-b border-gray-100 bg-gray-50">
+              <th class="text-left px-4 py-3 font-medium text-gray-600">Title</th>
+              <th class="text-left px-4 py-3 font-medium text-gray-600">Status</th>
+              <th class="px-4 py-3"></th>
+            </tr>
+          </thead>
+          <tbody>
+            <% @recent_posts.each do |post| %>
+              <tr class="border-b border-gray-50 hover:bg-gray-50">
+                <td class="px-4 py-3">
+                  <div class="font-medium text-gray-900 truncate max-w-xs"><%= post.title %></div>
+                  <%# N+1 — post.user.username fires a query per row %>
+                  <div class="text-xs text-gray-400">by <%= post.user.username %></div>
+                </td>
+                <td class="px-4 py-3">
+                  <span class="status-badge status-<%= post.status %> text-xs capitalize"><%= post.status %></span>
+                </td>
+                <td class="px-4 py-3">
+                  <%= link_to "View", post_path(post), class: "text-xs text-blue-600 hover:underline" %>
+                </td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <%# Flagged comments section %>
+  <% if @flagged_comments.any? %>
+    <div class="mt-10">
+      <h2 class="section-title text-lg font-semibold text-gray-800 mb-4 text-red-700">
+        Flagged Comments (<%= @flagged_comments.count %>)
+      </h2>
+      <div class="space-y-3">
+        <% @flagged_comments.each do |comment| %>
+          <div class="flagged-comment bg-red-50 border border-red-100 rounded-xl p-4 flex justify-between items-start">
+            <div>
+              <%# N+1: comment.user and comment.post each fire queries %>
+              <div class="text-xs text-gray-500 mb-1">
+                by <%= comment.user.username %> on
+                <%= link_to comment.post.title, post_path(comment.post), class: "hover:underline" %>
+              </div>
+              <p class="text-sm text-gray-700"><%= truncate(comment.body, length: 200) %></p>
+              <div class="text-xs text-red-600 mt-1"><%= comment.flags_count %> flags</div>
+            </div>
+            <div class="flex gap-2 ml-4">
+              <%= button_to "Remove", post_comment_path(comment.post_id, comment),
+                  method: :delete, class: "text-xs btn-danger px-3 py-1 rounded" %>
+            </div>
+          </div>
+        <% end %>
+      </div>
+    </div>
+  <% end %>
+</div>

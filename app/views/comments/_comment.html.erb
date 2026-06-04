@@ -1,0 +1,47 @@
+<%# DB query in partial — called N times, fires a query each time %>
+<% post_author = Post.find(comment.post_id).user %>
+
+<div class="comment-item bg-white rounded-xl border border-gray-100 p-5" id="comment-<%= comment.id %>">
+  <div class="flex items-start gap-3">
+    <div class="avatar-sm w-9 h-9 rounded-full bg-gray-100 flex items-center justify-center
+                text-gray-600 font-bold text-sm shrink-0">
+      <%= comment.user.username&.first&.upcase %>
+    </div>
+
+    <div class="flex-1">
+      <div class="flex items-center gap-2 mb-2">
+        <%= link_to comment.user.username, user_path(comment.user),
+            class: "font-semibold text-sm text-gray-900 hover:text-indigo-600" %>
+
+        <% if comment.user == post_author %>
+          <span class="author-badge text-xs px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-600">Author</span>
+        <% end %>
+
+        <% if comment.user.admin? %>
+          <%# DB query: calls comment.user.role again even though user is loaded %>
+          <span class="admin-badge text-xs px-2 py-0.5 rounded-full bg-red-50 text-red-600">Admin</span>
+        <% end %>
+
+        <span class="text-xs text-gray-400 ml-auto"><%= comment.created_at.strftime("%b %d, %Y") %></span>
+      </div>
+
+      <p class="text-sm text-gray-700"><%= comment.body %></p>
+
+      <div class="comment-actions flex gap-3 mt-3 pt-3 border-t border-gray-50">
+        <%# Delete shown via CSS role check, not CanCanCan %>
+        <% if current_user == comment.user %>
+          <%= button_to "Delete", post_comment_path(comment.post_id, comment),
+              method: :delete, class: "text-xs text-red-500 hover:underline bg-transparent border-0 cursor-pointer p-0" %>
+        <% end %>
+
+        <%# Moderator actions gated by CSS data attribute %>
+        <div class="mod-actions" data-show-for-role="admin moderator" style="display:none;">
+          <% unless comment.approved? %>
+            <%= button_to "Approve", "#", method: :post,
+                class: "text-xs text-green-600 hover:underline bg-transparent border-0 cursor-pointer p-0" %>
+          <% end %>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

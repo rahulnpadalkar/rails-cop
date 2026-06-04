@@ -1,0 +1,106 @@
+<%# This view is relatively clean — no inline DB queries, uses controller-set variables %>
+
+<div class="max-w-3xl mx-auto">
+  <article class="post-article bg-white rounded-xl shadow-sm border border-gray-100 p-8 mb-8">
+    <div class="post-header mb-6">
+      <% if @post.featured %>
+        <span class="badge-featured text-xs font-semibold px-2 py-1 rounded-full mr-2">Featured</span>
+      <% end %>
+
+      <h1 class="post-title text-4xl font-bold text-gray-900 mt-2 mb-4"><%= @post.title %></h1>
+
+      <div class="post-meta flex flex-wrap gap-4 text-sm text-gray-500 mb-6 pb-6 border-b border-gray-100">
+        <span>By <strong><%= @post.user.username %></strong></span>
+        <% if @post.category %>
+          <span>in <%= link_to @post.category.name, category_path(@post.category),
+                        class: "text-indigo-600 hover:underline" %></span>
+        <% end %>
+        <span><%= @post.published_at&.strftime("%B %d, %Y") || @post.created_at.strftime("%B %d, %Y") %></span>
+        <span><%= @post.views_count %> views</span>
+      </div>
+    </div>
+
+    <div class="post-body prose prose-gray max-w-none">
+      <%= simple_format(@post.body) %>
+    </div>
+
+    <% if @post.tags.any? %>
+      <div class="post-tags flex flex-wrap gap-2 mt-8 pt-6 border-t border-gray-100">
+        <% @post.tags.each do |tag| %>
+          <span class="tag-chip text-xs px-3 py-1 rounded-full bg-gray-100 text-gray-600"><%= tag.name %></span>
+        <% end %>
+      </div>
+    <% end %>
+  </article>
+
+  <%# Action buttons — authorization done via CSS data attribute, not CanCanCan %>
+  <div class="post-actions flex gap-3 mb-8" data-user-role="<%= current_user&.role %>">
+    <% if current_user == @post.user %>
+      <%= link_to "Edit", edit_post_path(@post), class: "btn-secondary px-4 py-2 rounded-lg text-sm" %>
+      <%= button_to "Delete", post_path(@post), method: :delete, class: "btn-danger px-4 py-2 rounded-lg text-sm",
+          data: { confirm: "Are you sure?" } %>
+    <% end %>
+
+    <%# Admin actions hidden by CSS [data-user-role="admin"] selector, not CanCanCan %>
+    <div class="admin-actions" style="display:none;">
+      <% unless @post.published? %>
+        <%= button_to "Publish", publish_post_path(@post), method: :post,
+            class: "btn-primary px-4 py-2 rounded-lg text-sm" %>
+      <% end %>
+      <%= button_to @post.featured? ? "Unfeature" : "Feature", feature_post_path(@post),
+          method: :post, class: "btn-secondary px-4 py-2 rounded-lg text-sm" %>
+    </div>
+  </div>
+
+  <%# Related posts — already loaded in controller, no query here %>
+  <% if @related.any? %>
+    <div class="related-posts mb-8">
+      <h3 class="section-title text-lg font-semibold text-gray-800 mb-4">Related Posts</h3>
+      <div class="grid grid-cols-2 gap-4">
+        <% @related.each do |rp| %>
+          <div class="related-card bg-white rounded-lg border border-gray-100 p-4">
+            <h4><%= link_to rp.title, post_path(rp), class: "text-sm font-medium hover:text-indigo-600" %></h4>
+            <p class="text-xs text-gray-500 mt-1"><%= rp.user.username %></p>
+          </div>
+        <% end %>
+      </div>
+    </div>
+  <% end %>
+
+  <%# Comments section %>
+  <div class="comments-section">
+    <h3 class="section-title text-xl font-semibold text-gray-900 mb-6">
+      Comments (<%= @comments.size %>)
+    </h3>
+
+    <% if current_user %>
+      <div class="comment-form-wrapper bg-white rounded-xl border border-gray-100 p-6 mb-8">
+        <%= form_with url: post_comments_path(@post), class: "comment-form" do |f| %>
+          <div class="form-group mb-4">
+            <%= f.label :body, "Leave a comment", class: "block text-sm font-medium text-gray-700 mb-1" %>
+            <%= f.text_area :body, rows: 4, class: "form-textarea w-full rounded-lg border-gray-300 text-sm",
+                placeholder: "Write your comment here..." %>
+          </div>
+          <%= f.submit "Post Comment", class: "btn-primary px-5 py-2 rounded-lg text-sm" %>
+        <% end %>
+      </div>
+    <% end %>
+
+    <div class="comments-list space-y-4">
+      <% @comments.each do |comment| %>
+        <%= render "comments/comment", comment: comment %>
+      <% end %>
+    </div>
+  </div>
+</div>
+
+<script>
+  // JS manually shows admin actions based on data attribute — CSS-driven auth
+  document.addEventListener("DOMContentLoaded", function() {
+    var postActions = document.querySelector("[data-user-role]");
+    if (postActions && postActions.dataset.userRole === "admin") {
+      var adminActions = postActions.querySelector(".admin-actions");
+      if (adminActions) adminActions.style.display = "flex";
+    }
+  });
+</script>

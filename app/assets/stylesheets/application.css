@@ -1,0 +1,404 @@
+/*
+ * Custom CSS that duplicates and conflicts with Tailwind utilities.
+ * Both are loaded — Tailwind via CDN in the layout, this via asset pipeline.
+ * Specificity wars are inevitable.
+ */
+
+/* =============================================
+   BASE — duplicates Tailwind's reset/base layer
+   ============================================= */
+* {
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Helvetica Neue', Arial, sans-serif; /* conflicts with Tailwind's font-sans */
+  font-size: 16px;
+  color: #374151;
+  background-color: #f9fafb; /* same as Tailwind bg-gray-50 but defined redundantly */
+  margin: 0;
+  padding: 0;
+}
+
+a {
+  color: #4f46e5;
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: underline; /* Tailwind uses hover:underline utility — now both apply */
+}
+
+/* =============================================
+   NAV — partially done in Tailwind in the layout,
+   supplemented (and sometimes overridden) here
+   ============================================= */
+.navbar {
+  background: #ffffff;
+  border-bottom: 1px solid #e5e7eb;
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+}
+
+.nav-brand {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: #4f46e5;
+  text-decoration: none;
+}
+
+.nav-link {
+  color: #374151;
+  font-size: 0.9rem;
+  padding: 0.25rem 0;
+  border-bottom: 2px solid transparent;
+  transition: color 0.15s, border-color 0.15s;
+}
+
+.nav-link:hover {
+  color: #4f46e5;
+  border-bottom-color: #4f46e5;
+  text-decoration: none; /* overrides the global a:hover above */
+}
+
+/* =============================================
+   BUTTONS — these conflict with Tailwind's px-* py-* rounded-* classes
+   used on the same elements in views
+   ============================================= */
+.btn-primary {
+  background-color: #4f46e5;
+  color: #ffffff;
+  border: none;
+  padding: 0.5rem 1.25rem; /* conflicts with Tailwind px-4 py-2 on same element */
+  border-radius: 0.5rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.15s;
+  display: inline-block;
+}
+
+.btn-primary:hover {
+  background-color: #4338ca;
+  color: #ffffff;
+  text-decoration: none;
+}
+
+.btn-secondary {
+  background-color: #ffffff;
+  color: #374151;
+  border: 1px solid #d1d5db;
+  padding: 0.5rem 1.25rem;
+  border-radius: 0.5rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+  display: inline-block;
+}
+
+.btn-secondary:hover {
+  background-color: #f9fafb;
+  text-decoration: none;
+}
+
+.btn-danger {
+  background-color: #dc2626;
+  color: #ffffff;
+  border: none;
+  padding: 0.4rem 1rem;
+  border-radius: 0.375rem;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+.btn-danger:hover {
+  background-color: #b91c1c;
+}
+
+/* =============================================
+   FORMS — shadow-conflict with Tailwind form utilities
+   ============================================= */
+.form-input,
+.form-select,
+.form-textarea {
+  display: block;
+  width: 100%; /* duplicates Tailwind w-full */
+  padding: 0.5rem 0.75rem;
+  border: 1px solid #d1d5db;
+  border-radius: 0.5rem; /* conflicts with Tailwind rounded-lg on same elements */
+  font-size: 0.875rem;
+  color: #374151;
+  background-color: #ffffff;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.form-input:focus,
+.form-select:focus,
+.form-textarea:focus {
+  outline: none;
+  border-color: #6366f1;
+  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+}
+
+.form-label {
+  display: block;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: #374151;
+  margin-bottom: 0.25rem;
+  /* Tailwind also sets these via block text-sm font-medium text-gray-700 mb-1 */
+}
+
+.form-checkbox {
+  width: 1rem;
+  height: 1rem;
+  accent-color: #4f46e5;
+}
+
+/* =============================================
+   FLASH / ALERTS — custom, but Tailwind bg-* classes
+   also applied in the layout on the same divs
+   ============================================= */
+.flash {
+  padding: 0.75rem 1rem;
+  border-radius: 0.5rem;
+  margin-bottom: 0.5rem;
+  font-size: 0.875rem;
+}
+
+.flash-notice,
+.flash-success {
+  background-color: #f0fdf4; /* shadows Tailwind bg-green-50 */
+  border: 1px solid #bbf7d0;
+  color: #166534;
+}
+
+.flash-alert,
+.flash-error {
+  background-color: #fef2f2; /* shadows Tailwind bg-red-50 */
+  border: 1px solid #fecaca;
+  color: #b91c1c;
+}
+
+/* =============================================
+   CARDS — custom classes alongside Tailwind bg-white rounded-xl etc.
+   ============================================= */
+.post-card {
+  transition: box-shadow 0.2s;
+}
+
+.post-card:hover {
+  box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+}
+
+.post-title {
+  font-size: 1.25rem; /* Tailwind text-xl also applied — redundant */
+  font-weight: 600;
+  color: #111827;
+}
+
+.post-excerpt {
+  color: #6b7280;
+  line-height: 1.6;
+}
+
+.post-meta {
+  font-size: 0.8rem;
+  color: #9ca3af;
+}
+
+/* =============================================
+   SIDEBAR — custom, view uses Tailwind layout alongside
+   ============================================= */
+.sidebar-widget {
+  margin-bottom: 1.5rem;
+}
+
+.widget-title {
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: #9ca3af;
+  margin-bottom: 1rem;
+}
+
+/* =============================================
+   BADGES — defined here AND inline with style= in views
+   ============================================= */
+.role-badge {
+  font-size: 0.65rem;
+  padding: 0.15rem 0.5rem;
+  border-radius: 9999px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.badge-featured {
+  background: #fef3c7;
+  color: #92400e;
+  font-size: 0.7rem;
+  padding: 0.15rem 0.5rem;
+  border-radius: 9999px;
+}
+
+/* =============================================
+   ADMIN TABLE — custom, but Tailwind w-full text-sm also on same elements
+   ============================================= */
+.admin-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.admin-table th,
+.admin-table td {
+  text-align: left;
+  padding: 0.75rem 1rem; /* conflicts with Tailwind px-4 py-3 on same cells */
+  border-bottom: 1px solid #f3f4f6;
+}
+
+.admin-table thead th {
+  background-color: #f9fafb;
+  font-weight: 600;
+  font-size: 0.8rem;
+  color: #6b7280;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+/* =============================================
+   STATUS BADGES — scattered across admin and posts
+   ============================================= */
+.status-published { background: #d1fae5; color: #065f46; padding: 2px 8px; border-radius: 9999px; }
+.status-draft     { background: #fef9c3; color: #713f12; padding: 2px 8px; border-radius: 9999px; }
+.status-archived  { background: #f1f5f9; color: #475569; padding: 2px 8px; border-radius: 9999px; }
+
+/* =============================================
+   PAGE TITLES — Tailwind text-3xl font-bold already on the same h1s
+   ============================================= */
+.page-title {
+  font-size: 1.875rem; /* same as Tailwind text-3xl — one wins by load order */
+  font-weight: 700;
+  color: #111827;
+  margin-bottom: 1.5rem;
+}
+
+.section-title {
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: #1f2937;
+  margin-bottom: 1rem;
+}
+
+/* =============================================
+   DROPDOWN — JS-toggled, Tailwind hidden used to close it
+   ============================================= */
+.dropdown {
+  position: relative;
+}
+
+.dropdown-menu {
+  position: absolute;
+  right: 0;
+  top: 100%;
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 0.5rem;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+  min-width: 160px;
+  z-index: 100;
+}
+
+.dropdown-item {
+  display: block;
+  padding: 0.5rem 1rem; /* conflicts with Tailwind px-4 py-2 on same links */
+  font-size: 0.875rem;
+  color: #374151;
+  transition: background-color 0.1s;
+}
+
+.dropdown-item:hover {
+  background-color: #f9fafb;
+  text-decoration: none;
+}
+
+/* =============================================
+   COMMENTS
+   ============================================= */
+.comment-item {
+  margin-bottom: 0.75rem;
+}
+
+.author-badge {
+  font-size: 0.65rem;
+}
+
+.admin-badge {
+  font-size: 0.65rem;
+}
+
+/* =============================================
+   CATEGORY FILTER
+   ============================================= */
+.filter-chip {
+  display: inline-block;
+  padding: 0.35rem 0.85rem;
+  background: #f3f4f6;
+  border-radius: 9999px;
+  font-size: 0.8rem;
+  color: #4b5563;
+  white-space: nowrap;
+  transition: background 0.15s, color 0.15s;
+}
+
+.filter-chip:hover,
+.filter-chip.active {
+  background: #4f46e5;
+  color: #ffffff;
+  text-decoration: none;
+}
+
+/* =============================================
+   PAGINATION — kaminari default overridden here
+   ============================================= */
+.pagination {
+  display: flex;
+  justify-content: center;
+  gap: 0.25rem;
+}
+
+.pagination a,
+.pagination span {
+  display: inline-block;
+  padding: 0.4rem 0.75rem;
+  border: 1px solid #e5e7eb;
+  border-radius: 0.375rem;
+  font-size: 0.8rem;
+  color: #374151;
+}
+
+.pagination .current {
+  background: #4f46e5;
+  color: #ffffff;
+  border-color: #4f46e5;
+}
+
+/* =============================================
+   UTILITY OVERRIDES — redefining things Tailwind already handles,
+   making the cascade unpredictable
+   ============================================= */
+.hidden { display: none !important; } /* duplicates Tailwind hidden with !important */
+.flex   { display: flex; }            /* duplicates Tailwind flex */
+.block  { display: block; }           /* duplicates Tailwind block */
+
+.text-center { text-align: center; }
+.text-right  { text-align: right; }
+
+.mt-2 { margin-top: 0.5rem; }
+.mb-2 { margin-bottom: 0.5rem; }
+.mt-4 { margin-top: 1rem; }
+.mb-4 { margin-bottom: 1rem; }
+/* ... and so on — many Tailwind utilities redefined with identical values */

@@ -1,0 +1,56 @@
+<%# Mix of Tailwind and custom CSS — also no authorization check in the view (matches controller) %>
+<div class="max-w-2xl mx-auto">
+  <h1 class="page-title text-3xl font-bold text-gray-900 mb-8">Edit Profile</h1>
+
+  <%= form_with model: @user, class: "user-form bg-white rounded-xl border border-gray-100 p-8" do |f| %>
+    <% if @user.errors.any? %>
+      <div class="error-box bg-red-50 border border-red-200 rounded-lg p-4 mb-6">
+        <ul class="list-disc list-inside text-sm text-red-700">
+          <% @user.errors.full_messages.each do |msg| %>
+            <li><%= msg %></li>
+          <% end %>
+        </ul>
+      </div>
+    <% end %>
+
+    <div class="form-group mb-5">
+      <%= f.label :username, class: "form-label block text-sm font-medium text-gray-700 mb-1" %>
+      <%= f.text_field :username, class: "form-input w-full rounded-lg border-gray-300" %>
+    </div>
+
+    <div class="form-group mb-5">
+      <%= f.label :email, class: "form-label block text-sm font-medium text-gray-700 mb-1" %>
+      <%= f.email_field :email, class: "form-input w-full rounded-lg border-gray-300" %>
+    </div>
+
+    <div class="form-group mb-5">
+      <%= f.label :bio, class: "form-label block text-sm font-medium text-gray-700 mb-1" %>
+      <%= f.text_area :bio, rows: 4, class: "form-textarea w-full rounded-lg border-gray-300",
+          placeholder: "Tell us about yourself..." %>
+    </div>
+
+    <%# Role field exposed in form — paired with the controller's mass-assignment bug %>
+    <%# Admin sees this via CSS data-role, but the field is present in the DOM for everyone %>
+    <div class="form-group mb-5" data-show-for-role="admin" style="display:none;">
+      <%= f.label :role, class: "form-label block text-sm font-medium text-gray-700 mb-1" %>
+      <%= f.select :role, [["User", "user"], ["Moderator", "moderator"], ["Admin", "admin"], ["Banned", "banned"]],
+          {}, class: "form-select w-full rounded-lg border-gray-300" %>
+    </div>
+
+    <div class="form-actions flex gap-3 pt-4 border-t border-gray-100">
+      <%= f.submit "Save Changes", class: "btn-primary px-6 py-2 rounded-lg" %>
+      <%= link_to "Cancel", user_path(@user), class: "btn-secondary px-6 py-2 rounded-lg" %>
+    </div>
+  <% end %>
+</div>
+
+<script>
+  (function() {
+    var nav = document.querySelector("[data-role]");
+    if (nav && nav.dataset.role === "admin") {
+      document.querySelectorAll("[data-show-for-role='admin']").forEach(function(el) {
+        el.style.display = "block";
+      });
+    }
+  })();
+</script>

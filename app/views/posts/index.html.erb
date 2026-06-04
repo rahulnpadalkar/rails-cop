@@ -1,0 +1,105 @@
+<%# DB query directly in view — fetching categories here instead of controller %>
+<% categories = Category.all %>
+<%# Another query — recent users for sidebar, nothing to do with posts %>
+<% sidebar_users = User.order(created_at: :desc).limit(5) %>
+
+<div class="flex gap-8">
+  <%# Main content — Tailwind classes %>
+  <div class="flex-1">
+    <div class="flex items-center justify-between mb-6">
+      <%# Custom CSS class mixed with Tailwind %>
+      <h1 class="page-title text-3xl font-bold text-gray-900">Latest Posts</h1>
+
+      <% if current_user %>
+        <%= link_to "Write a Post", new_post_path, class: "btn-primary px-5 py-2 rounded-lg" %>
+      <% end %>
+    </div>
+
+    <%# Category filter — queries categories again even though we fetched above %>
+    <div class="category-filter flex gap-2 mb-6 overflow-x-auto">
+      <%= link_to "All", posts_path, class: "filter-chip #{'active' if params[:category].blank?}" %>
+      <% Category.with_posts.each do |cat| %>
+        <%= link_to cat.name, posts_path(category: cat.slug),
+            class: "filter-chip #{'active' if params[:category] == cat.slug}" %>
+      <% end %>
+    </div>
+
+    <% if @posts.empty? %>
+      <div class="empty-state text-center py-16 text-gray-500">
+        <p class="text-lg">No posts yet.</p>
+      </div>
+    <% else %>
+      <div class="post-grid grid grid-cols-1 gap-6">
+        <% @posts.each do |post| %>
+          <article class="post-card bg-white rounded-xl shadow-sm border border-gray-100 p-6 hover:shadow-md transition">
+            <div class="flex items-start justify-between">
+              <div class="flex-1">
+                <% if post.featured %>
+                  <%# Inline style alongside Tailwind — competing approaches %>
+                  <span class="badge-featured text-xs font-semibold px-2 py-1 rounded-full mr-2"
+                        style="background: #fef3c7; color: #92400e;">Featured</span>
+                <% end %>
+
+                <h2 class="post-title text-xl font-semibold text-gray-900 mt-1">
+                  <%= link_to post.title, post_path(post), class: "hover:text-indigo-600" %>
+                </h2>
+
+                <p class="post-excerpt text-gray-600 mt-2 line-clamp-3">
+                  <%= truncate(post.body, length: 200) %>
+                </p>
+
+                <div class="post-meta flex items-center gap-4 mt-4 text-sm text-gray-500">
+                  <%# N+1: post.user.username triggers a query per post %>
+                  <span>By <strong><%= post.user.username %></strong></span>
+                  <span><%= post.category&.name %></span>
+                  <span><%= post.created_at.strftime("%b %d, %Y") %></span>
+                  <span><%= post.views_count %> views</span>
+                  <%# Another query per post %>
+                  <span><%= post.comments.count %> comments</span>
+                </div>
+              </div>
+            </div>
+          </article>
+        <% end %>
+      </div>
+
+      <div class="pagination mt-8">
+        <%= paginate @posts %>
+      </div>
+    <% end %>
+  </div>
+
+  <%# Sidebar %>
+  <aside class="sidebar w-72 shrink-0">
+    <%# Featured posts — another DB query in the view %>
+    <% featured = Post.featured.published.limit(3) %>
+    <div class="sidebar-widget bg-white rounded-xl border border-gray-100 p-5 mb-6">
+      <h3 class="widget-title text-sm font-semibold uppercase tracking-wide text-gray-500 mb-4">Featured</h3>
+      <% featured.each do |fp| %>
+        <div class="mb-3">
+          <%= link_to fp.title, post_path(fp), class: "text-sm font-medium text-gray-800 hover:text-indigo-600" %>
+        </div>
+      <% end %>
+    </div>
+
+    <div class="sidebar-widget bg-white rounded-xl border border-gray-100 p-5 mb-6">
+      <h3 class="widget-title text-sm font-semibold uppercase tracking-wide text-gray-500 mb-4">Categories</h3>
+      <% categories.each do |cat| %>
+        <div class="flex justify-between items-center mb-2">
+          <%= link_to cat.name, category_path(cat), class: "text-sm text-gray-700 hover:text-indigo-600" %>
+          <%# Query per category — classic N+1 %>
+          <span class="text-xs text-gray-400"><%= cat.posts.published.count %></span>
+        </div>
+      <% end %>
+    </div>
+
+    <div class="sidebar-widget bg-white rounded-xl border border-gray-100 p-5">
+      <h3 class="widget-title text-sm font-semibold uppercase tracking-wide text-gray-500 mb-4">New Members</h3>
+      <% sidebar_users.each do |u| %>
+        <div class="flex items-center gap-2 mb-3">
+          <%= link_to u.username, user_path(u), class: "text-sm text-gray-700 hover:text-indigo-600" %>
+        </div>
+      <% end %>
+    </div>
+  </aside>
+</div>

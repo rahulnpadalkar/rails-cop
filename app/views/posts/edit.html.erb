@@ -1,0 +1,63 @@
+<%# Mix of Tailwind and custom CSS %>
+<div class="max-w-2xl mx-auto">
+  <h1 class="page-title text-3xl font-bold text-gray-900 mb-8">Edit Post</h1>
+
+  <%= form_with model: @post, class: "post-form bg-white rounded-xl border border-gray-100 p-8" do |f| %>
+    <% if @post.errors.any? %>
+      <div class="error-box bg-red-50 border border-red-200 rounded-lg p-4 mb-6">
+        <ul class="list-disc list-inside text-sm text-red-700">
+          <% @post.errors.full_messages.each do |msg| %>
+            <li><%= msg %></li>
+          <% end %>
+        </ul>
+      </div>
+    <% end %>
+
+    <div class="form-group mb-5">
+      <%= f.label :title, class: "form-label block text-sm font-medium text-gray-700 mb-1" %>
+      <%= f.text_field :title, class: "form-input w-full rounded-lg border-gray-300" %>
+    </div>
+
+    <div class="form-group mb-5">
+      <%= f.label :category_id, "Category", class: "form-label block text-sm font-medium text-gray-700 mb-1" %>
+      <%= f.select :category_id, options_for_select(@categories.map { |c| [c.name, c.id] }, @post.category_id),
+          { include_blank: "None" }, class: "form-select w-full rounded-lg border-gray-300" %>
+    </div>
+
+    <div class="form-group mb-5">
+      <%= f.label :body, class: "form-label block text-sm font-medium text-gray-700 mb-1" %>
+      <%= f.text_area :body, rows: 14, class: "form-textarea w-full rounded-lg border-gray-300" %>
+    </div>
+
+    <div class="form-group mb-5">
+      <%= f.label :status, class: "form-label block text-sm font-medium text-gray-700 mb-1" %>
+      <%= f.select :status, Post::STATUSES.map { |s| [s.capitalize, s] },
+          {}, class: "form-select w-full rounded-lg border-gray-300" %>
+    </div>
+
+    <%# Admin field gated by CSS data-role, not CanCanCan %>
+    <div class="admin-field mb-5" data-show-for-role="admin" style="display:none;">
+      <div class="flex items-center gap-2">
+        <%= f.check_box :featured, class: "form-checkbox rounded" %>
+        <%= f.label :featured, "Featured post", class: "text-sm text-gray-700" %>
+      </div>
+    </div>
+
+    <div class="form-actions flex gap-3 pt-4 border-t border-gray-100">
+      <%= f.submit "Update Post", class: "btn-primary px-6 py-2 rounded-lg" %>
+      <%= link_to "View Post", post_path(@post), class: "btn-secondary px-6 py-2 rounded-lg" %>
+      <%= link_to "Cancel", posts_path, class: "text-gray-500 hover:text-gray-700 px-4 py-2" %>
+    </div>
+  <% end %>
+</div>
+
+<script>
+  (function() {
+    var nav = document.querySelector("[data-role]");
+    if (nav && nav.dataset.role === "admin") {
+      document.querySelectorAll("[data-show-for-role='admin']").forEach(function(el) {
+        el.style.display = "block";
+      });
+    }
+  })();
+</script>
